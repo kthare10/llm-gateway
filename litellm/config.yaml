@@ -138,7 +138,11 @@ model_list:
 
   - model_name: gpt-6.1-sol
     litellm_params:
-      model: azure/gpt-6.1-sol
+      # `responses/` routes /chat/completions AND /v1/messages (Claude Code) traffic
+      # to Azure's Responses API. Required for gpt-6.x: on chat/completions Azure
+      # rejects function tools ("Function tools with reasoning_effort are not
+      # supported ... use /v1/responses"), which breaks every agent tool call.
+      model: azure/responses/gpt-6.1-sol
       api_base: https://your-resource.cognitiveservices.azure.com/
       api_key: os.environ/AZURE_API_KEY
       api_version: "2025-03-01-preview"

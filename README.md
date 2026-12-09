@@ -577,6 +577,26 @@ Client-side alternatives, if you would rather not run the hook: pin Codex to
 
 [openai/codex#37380]: https://github.com/openai/codex/issues/37380
 
+### "Function tools with reasoning_effort are not supported ... in /v1/chat/completions"
+
+Azure's gpt-6.x deployments (`gpt-6-astra`, `gpt-6.1-sol`) accept function tools only on
+the Responses API. Clients that call `/v1/responses` directly (Codex) work, but
+`/v1/chat/completions` and `/v1/messages` (Claude Code -- LiteLLM converts it to
+chat/completions) 400 on every request that carries tools. Sending
+`reasoning_effort: "none"` from the client does not help.
+
+Fix it in `litellm/config.yaml` by adding the `responses/` prefix to the deployment, which
+makes LiteLLM bridge those two routes to the Responses API:
+
+```yaml
+      model: azure/responses/gpt-6-astra   # was azure/gpt-6-astra
+```
+
+Then restart `litellm` followed by `nginx`. The public model name, pricing and direct
+`/v1/responses` calls are unchanged. One limitation of the bridge: assistant text that
+accompanies a tool call is not replayed to the model on later turns (the tool call and its
+result are).
+
 ### Self-hosted models not reachable
 
 - Ensure the model container is on the `llm_backends` network: `docker network inspect llm_backends`
